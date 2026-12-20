@@ -29,7 +29,7 @@ export const profile = {
   stats: [
     { value: "5+", label: "Years experience" },
     { value: "20+", label: "Microservices" },
-    { value: "2 Domains", label: "Banking & Insurance" },
+    { value: "2", label: "Domains", note: "Banking & Insurance" },
   ],
   // GoatCounter site code (free, cookie-free analytics): https://sanket-io.goatcounter.com
   analytics: { goatcounter: "sanket-io" },

@@ -1,0 +1,178 @@
+---
+import Layout from "../layouts/Layout.astro";
+import Section from "../components/Section.astro";
+import { profile, experience, skills, projects } from "../data/profile";
+
+const nav = [
+  { href: "#about", label: "About" },
+  { href: "#experience", label: "Experience" },
+  { href: "#skills", label: "Skills" },
+  { href: "#case-study", label: "Case Studies" },
+];
+const initials = profile.name.split(" ").map((p) => p[0]).join("");
+// Content comes from our own data file; this only turns **text** into bold.
+const md = (s: string) => s.replace(/\*\*(.+?)\*\*/g, '<strong class="font-semibold text-text">$1</strong>');
+---
+<Layout>
+  <!-- Nav -->
+  <header class="fixed inset-x-0 top-0 z-50 border-b border-border/60 bg-bg/70 backdrop-blur-md">
+    <nav class="mx-auto flex max-w-5xl items-center justify-between px-6 py-4">
+      <a href="#top" class="font-mono font-semibold text-accent">{initials}<span class="text-muted">.dev</span></a>
+      <ul class="hidden gap-8 text-sm text-muted sm:flex">
+        {nav.map((n) => <li><a href={n.href} class="transition hover:text-text">{n.label}</a></li>)}
+      </ul>
+      <a href={profile.links.linkedin} target="_blank" rel="noopener"
+         class="rounded-md border border-accent/40 px-3 py-1.5 text-sm text-accent transition hover:bg-accent/10">
+        Connect
+      </a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="relative overflow-hidden">
+      <div aria-hidden="true" class="pointer-events-none absolute -top-40 left-1/2 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-accent/10 blur-3xl"></div>
+      <div class="relative mx-auto flex min-h-[90vh] max-w-5xl flex-col justify-center px-6 pt-24">
+        <p class="font-mono text-sm text-accent">Hi, my name is</p>
+        <h1 class="mt-4 text-5xl font-extrabold tracking-tight sm:text-7xl">{profile.name}</h1>
+        <p class="mt-3 text-2xl font-semibold text-muted sm:text-4xl">{profile.title}</p>
+        <p class="mt-6 max-w-2xl text-lg leading-relaxed text-muted">{profile.tagline}</p>
+        <div class="mt-10 flex flex-wrap gap-4">
+          <a href="#experience" class="rounded-md bg-accent px-5 py-3 font-medium text-bg transition hover:brightness-110">View experience</a>
+          <a href={profile.links.github} target="_blank" rel="noopener" class="rounded-md border border-border px-5 py-3 font-medium transition hover:border-accent/60">GitHub</a>
+          <a href={profile.links.linkedin} target="_blank" rel="noopener" class="rounded-md border border-border px-5 py-3 font-medium transition hover:border-accent/60">LinkedIn</a>
+        </div>
+        <dl class="mt-16 grid max-w-xl grid-cols-3 gap-6">
+          {profile.stats.map((s) => (
+            <div>
+              <dt class="sr-only">{s.label}</dt>
+              <dd class="text-3xl font-bold text-text">{s.value}</dd>
+              <dd class="text-sm text-muted">{s.label}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </section>
+
+    <!-- About -->
+    <Section id="about" eyebrow="01. About" title="Professional summary">
+      <div class="max-w-3xl space-y-5 text-lg leading-relaxed text-muted">
+        {profile.about.map((p) => <p set:html={md(p)} />)}
+      </div>
+      <div class="mt-12 grid gap-6 md:grid-cols-3">
+        {profile.strengths.map((s, i) => (
+          <div class="rounded-xl border border-border bg-surface p-6 transition hover:border-accent/40">
+            <p class="font-mono text-xs text-accent">0{i + 1}</p>
+            <h3 class="mt-2 font-semibold">{s.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-muted">{s.body}</p>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    <!-- Experience -->
+    <Section id="experience" eyebrow="02. Experience" title="Where I've worked">
+      <ol class="relative space-y-12 border-l border-border pl-8">
+        {experience.map((r) => (
+          <li class="relative">
+            <span class="absolute -left-[37px] top-1.5 h-3 w-3 rounded-full border-2 border-accent bg-bg"></span>
+            <div class="flex flex-wrap items-baseline justify-between gap-2">
+              <h3 class="text-xl font-semibold">{r.title} <span class="text-accent">@ {r.company}</span></h3>
+              <span class="font-mono text-sm text-muted">{r.period}{r.location && ` · ${r.location}`}</span>
+            </div>
+            {r.summary && <p class="mt-3 italic text-muted">{r.summary}</p>}
+            <ul class="mt-5 space-y-3 leading-relaxed text-muted">
+              {r.highlights.map((h, i) => (
+                <li class="flex gap-3" data-extra={r.visible && i >= r.visible ? "" : undefined} hidden={!!(r.visible && i >= r.visible)}>
+                  <span class="mt-2.5 h-1 w-1 shrink-0 rounded-full bg-accent"></span><span set:html={md(h)} />
+                </li>
+              ))}
+            </ul>
+            {r.visible && r.highlights.length > r.visible && (
+              <button type="button" data-toggle aria-expanded="false"
+                      data-more={`+ Show ${r.highlights.length - r.visible} more`} data-less="− Show less"
+                      class="mt-3 cursor-pointer font-mono text-sm text-accent hover:underline">
+                + Show {r.highlights.length - r.visible} more
+              </button>
+            )}
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {r.stack.map((t) => <li class="rounded-full bg-accent/10 px-3 py-1 font-mono text-xs text-accent">{t}</li>)}
+            </ul>
+          </li>
+        ))}
+      </ol>
+    </Section>
+
+    <!-- Skills -->
+    <Section id="skills" eyebrow="03. Skills" title="What I work with">
+      <div class="grid gap-6 sm:grid-cols-3">
+        {skills.map((g) => (
+          <div class="rounded-xl border border-border bg-surface p-6 transition hover:border-accent/40">
+            <h3 class="font-semibold">{g.group}</h3>
+            <ul class="mt-4 flex flex-wrap gap-2">
+              {g.items.map((i) => <li class="rounded-md border border-border px-2.5 py-1 text-sm text-muted">{i}</li>)}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </Section>
+
+    <!-- Projects -->
+    <Section id="case-study" eyebrow="04. Case Studies" title="Engineering deep dives">
+      <div class="grid gap-6">
+        {projects.map((p) => (
+          <article class="group flex flex-col rounded-xl border border-border bg-surface p-6 transition hover:-translate-y-1 hover:border-accent/40">
+            <h3 class="text-lg font-semibold transition group-hover:text-accent">
+              {p.link ? <a href={p.link} target="_blank" rel="noopener">{p.name} ↗</a> : p.name}
+            </h3>
+            <div class="mt-4 flex-1 space-y-4 text-sm leading-relaxed">
+              <div>
+                <p class="font-mono text-xs uppercase tracking-wider text-muted/70">Problem</p>
+                <p class="mt-1 text-muted">{p.problem}</p>
+                {p.details && (
+                  <ul class="mt-2 space-y-1 text-muted">
+                    {p.details.map((d) => <li class="flex gap-2"><span class="text-accent">–</span><span>{d}</span></li>)}
+                  </ul>
+                )}
+              </div>
+              {p.approach && (
+                <div>
+                  <p class="font-mono text-xs uppercase tracking-wider text-muted/70">Approach</p>
+                  <ol class="mt-2 space-y-1 text-muted">
+                    {p.approach.map((a, i) => <li class="flex gap-2"><span class="font-mono text-accent">{i + 1}.</span><span>{a}</span></li>)}
+                  </ol>
+                </div>
+              )}
+              <div>
+                <p class="font-mono text-xs uppercase tracking-wider text-accent">Impact</p>
+                <p class="mt-1 text-muted" set:html={md(p.impact)} />
+              </div>
+            </div>
+            <ul class="mt-5 flex flex-wrap gap-3 font-mono text-xs text-muted">
+              {p.tags.map((t) => <li>{t}</li>)}
+            </ul>
+          </article>
+        ))}
+      </div>
+    </Section>
+  </main>
+
+  <footer class="border-t border-border py-10 text-center text-sm text-muted">
+    <div class="flex justify-center gap-6">
+      <a href={profile.links.linkedin} target="_blank" rel="noopener" class="hover:text-accent">LinkedIn</a>
+      <a href={profile.links.github} target="_blank" rel="noopener" class="hover:text-accent">GitHub</a>
+      {profile.links.email && <a href={`mailto:${profile.links.email}`} class="hover:text-accent">Email</a>}
+    </div>
+    <p class="mt-4">© {new Date().getFullYear()} {profile.name}. Built with Astro & Tailwind.</p>
+  </footer>
+  <script>
+    document.querySelectorAll<HTMLButtonElement>("[data-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const open = btn.getAttribute("aria-expanded") !== "true";
+        btn.previousElementSibling?.querySelectorAll<HTMLElement>("[data-extra]").forEach((li) => (li.hidden = !open));
+        btn.setAttribute("aria-expanded", String(open));
+        btn.textContent = open ? btn.dataset.less! : btn.dataset.more!;
+      });
+    });
+  </script>
+</Layout>

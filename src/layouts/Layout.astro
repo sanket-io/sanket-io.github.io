@@ -20,6 +20,9 @@ const title = `${profile.name} · ${profile.title}`;
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap"
       rel="stylesheet"
     />
+    {import.meta.env.PROD && profile.analytics?.goatcounter && (
+      <script is:inline async data-goatcounter={`https://${profile.analytics.goatcounter}.goatcounter.com/count`} src="//gc.zgo.at/count.js"></script>
+    )}
   </head>
   <body class="font-sans">
     <slot />

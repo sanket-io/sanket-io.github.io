@@ -31,6 +31,8 @@ export const profile = {
     { value: "20+", label: "Microservices" },
     { value: "2 Domains", label: "Banking & Insurance" },
   ],
+  // GoatCounter site code (free, cookie-free analytics): https://sanket-io.goatcounter.com
+  analytics: { goatcounter: "sanket-io" },
   links: {
     linkedin: "https://www.linkedin.com/in/sanket-mhetre/",
     github: "https://github.com/sanket-io",
